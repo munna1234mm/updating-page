@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Updating Stripe Hitter PRO</title>
+    <link rel="stylesheet" href="index.css">
+    <meta name="description" content="Updating Strike Hitter PRO to the latest version. Please Wait.">
+</head>
+<body>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <div class="container" id="app">
+        <div class="update-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+        </div>
+
+        <h1>Updating Software</h1>
+        <p class="subtitle">Stripe Hitter PRO is evolving...</p>
+
+        <div class="progress-section">
+            <div class="progress-bar-wrapper">
+                <div class="progress-fill" id="progress-bar"></div>
+            </div>
+            <div class="progress-stats">
+                <span id="status-text">Initializing...</span>
+                <span id="percent-text">0%</span>
+            </div>
+        </div>
+
+        <div class="log-container" id="log-container">
+            <div class="log-entry">Connecting to update server...</div>
+        </div>
+
+        <p style="margin-top: 1.5rem; font-size: 0.8rem; color: #475569;">
+            Version: v2.4.1 → <span style="color: var(--accent-primary);">v2.5.0</span>
+        </p>
+    </div>
+
+    <script>
+        const progressBar = document.getElementById('progress-bar');
+        const statusText = document.getElementById('status-text');
+        const percentText = document.getElementById('percent-text');
+        const logContainer = document.getElementById('log-container');
+
+        const updateSteps = [
+            { threshold: 10, text: "Fetching manifest...", log: "Manifest downloaded successfully." },
+            { threshold: 25, text: "Verifying checksums...", log: "Checksums match core repository." },
+            { threshold: 45, text: "Downloading assets...", log: "Downloaded UI components (12/12)." },
+            { threshold: 60, text: "Extracting core...", log: "Core engine files extracted." },
+            { threshold: 80, text: "Applying patches...", log: "Bypassing authentication hooks applied." },
+            { threshold: 95, text: "Optimizing database...", log: "Database schema migration complete." },
+            { threshold: 100, text: "Almost there...", log: "Update applied successfully." }
+        ];
+
+        let progress = 0;
+        let stepIndex = 0;
+
+        function addLog(text, isSuccess = false) {
+            const entry = document.createElement('div');
+            entry.className = 'log-entry' + (isSuccess ? ' success' : '');
+            entry.textContent = `> ${text}`;
+            logContainer.prepend(entry);
+            
+            // Auto scroll to top (since we prepend)
+            logContainer.scrollTop = 0;
+        }
+
+        function simulateUpdate() {
+            const interval = setInterval(() => {
+                // Random progress increment
+                const increment = Math.random() * 2 + 0.5;
+                progress = Math.min(progress + increment, 100);
+                
+                progressBar.style.width = `${progress}%`;
+                percentText.textContent = `${Math.round(progress)}%`;
+
+                if (stepIndex < updateSteps.length && progress >= updateSteps[stepIndex].threshold) {
+                    statusText.textContent = updateSteps[stepIndex].text;
+                    addLog(updateSteps[stepIndex].log, progress > 90);
+                    stepIndex++;
+                }
+
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    statusText.textContent = "Restarting...";
+                    statusText.style.color = "var(--success-color)";
+                    addLog("UPDATE COMPLETE. SHUTTING DOWN BRIDGE.", true);
+                    
+                    // Simulate redirect after success
+                    setTimeout(() => {
+                        window.parent.postMessage('update-complete', '*');
+                    }, 2000);
+                }
+            }, 80);
+        }
+
+        // Start simulation after a short delay
+        setTimeout(simulateUpdate, 1500);
+    </script>
+</body>
+</html>
